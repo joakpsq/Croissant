@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Croissants pas à pas</title>
+<style>
+  :root{
+    --bg:#faf6ef; --card:#ffffff; --ink:#2b2118; --muted:#7a6a5a; --line:#eadfce;
+    --accent:#c8752a; --accent-dark:#9c5516; --ok:#3f8f5a; --warn:#b8461f; --soft:#fdf1e2;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:17px}
+  header{background:var(--ink);color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{margin:0;font-size:24px;letter-spacing:.3px}
+  header small{color:#d9c8b4}
+  nav{display:flex;gap:6px;flex-wrap:wrap}
+  nav button{background:transparent;border:1px solid #5a4a3c;color:#f3e7d8;padding:8px 14px;border-radius:999px;cursor:pointer;font-size:15px}
+  nav button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  main{max-width:1050px;margin:0 auto;padding:28px 22px 80px}
+  section{display:none}
+  section.active{display:block}
+  h2{font-size:26px;margin:0 0 6px}
+  h3{margin:22px 0 8px;font-size:19px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:800px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse}
+  td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:14px;color:var(--muted);font-weight:600}
+  td.num{text-align:right;font-weight:700;white-space:nowrap}
+  .btn{background:var(--accent);color:#fff;border:none;padding:12px 20px;border-radius:12px;font-size:17px;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--accent-dark)}
+  .btn.ghost{background:transparent;color:var(--accent-dark);border:2px solid var(--accent)}
+  .btn.ghost:hover{background:var(--soft)}
+  .btn.big{font-size:21px;padding:16px 30px}
+  .btn.ok{background:var(--ok)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .pill{display:inline-block;background:var(--soft);color:var(--accent-dark);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:600}
+  input[type=number],input[type=time]{font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;width:110px}
+  label.inline{display:flex;align-items:center;gap:10px}
+  .seg{display:inline-flex;border:2px solid var(--accent);border-radius:12px;overflow:hidden}
+  .seg button{border:none;background:#fff;color:var(--accent-dark);padding:10px 18px;font-size:16px;font-weight:600;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#fff}
+  .check td:first-child{width:36px}
+  .check input{width:20px;height:20px}
+  .check tr.done td{color:#aaa;text-decoration:line-through}
+  .warnbox{background:#fff4ec;border-left:4px solid var(--warn);padding:10px 14px;border-radius:8px;margin-top:12px}
+  .infobox{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px;border-radius:8px;margin-top:12px}
+  .summary ol{padding-left:22px}
+  .summary li{margin-bottom:8px}
+  .sched td.when{white-space:nowrap;font-weight:700;width:150px}
+  .sched tr.daybreak td{background:var(--soft);font-weight:700;color:var(--accent-dark)}
+  .sched tr.timer td.what::after{content:" ⏱";}
+  /* Recette suivie */
+  .progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 18px}
+  .progress div{height:100%;background:var(--accent);transition:width .3s}
+  .step-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .step-title{font-size:32px;font-weight:800;margin:6px 0 14px;line-height:1.2}
+  .step-body{font-size:20px}
+  .step-body p{margin:0 0 12px}
+  .step-body ul{margin:0 0 12px;padding-left:24px}
+  .goal{background:#eef7f0;border-left:5px solid var(--ok);padding:12px 16px;border-radius:10px;margin:16px 0;font-size:19px}
+  .goal b{color:var(--ok)}
+  .dims{background:#eef2fb;border-left:5px solid #3b5fb0;padding:12px 16px;border-radius:10px;margin:16px 0;font-size:19px}
+  .dims b{color:#3b5fb0}
+  .during{background:var(--soft);border-left:5px solid var(--accent);padding:12px 16px;border-radius:10px;margin:16px 0;font-size:18px}
+  .timer-box{text-align:center;margin:22px 0;padding:26px;border-radius:18px;background:#fbf7f1;border:2px dashed var(--line)}
+  .timer-label{color:var(--muted);font-size:18px;margin-bottom:4px}
+  .timer-time{font-size:84px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:2px;line-height:1.1}
+  .timer-end{color:var(--muted);margin:6px 0 16px}
+  .timer-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .nav-steps{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+  .pause-box{text-align:center;padding:26px;border-radius:18px;background:#eef2fb;border:2px solid #c9d5f0;margin:20px 0}
+  .pause-box .big{font-size:44px;font-weight:800;color:#3b5fb0}
+  body.ringing{animation:flash 1s infinite}
+  @keyframes flash{0%,100%{background:var(--bg)}50%{background:#ffd9b8}}
+  .ring-banner{display:none;position:fixed;left:0;right:0;top:0;z-index:50;background:var(--warn);color:#fff;text-align:center;padding:16px;font-size:22px;font-weight:800}
+  body.ringing .ring-banner{display:block}
+  .sound-banner{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;z-index:40;cursor:pointer}
+  .start-screen{text-align:center;padding:30px 10px}
+  footer{color:var(--muted);font-size:14px;text-align:center;padding:20px}
+  @media print{
+    header,nav,footer,.noprint{display:none!important}
+    section{display:none!important}
+    section#courses{display:block!important}
+    .card{border:none;box-shadow:none}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="ring-banner" id="ringBanner">C'est l'heure ! Passe à l'étape suivante.</div>
+<div class="sound-banner" id="soundBanner">Clique ici pour réactiver le son des minuteurs</div>
+
+<header>
+  <div>
+    <h1>Croissants pas à pas</h1>
+    <small>D'après la recette de Fabrice Cottez (Boulangerie Pas à pas), version faite à la main</small>
+  </div>
+  <nav id="nav">
+    <button data-tab="courses" class="active">Courses</button>
+    <button data-tab="ingredients">Ingrédients</button>
+    <button data-tab="resume">Résumé</button>
+    <button data-tab="planning">Planning</button>
+    <button data-tab="recette">Recette suivie</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Réglages communs -->
+  <div class="card noprint">
+    <div class="row" style="justify-content:space-between">
+      <div class="row">
+        <label class="inline"><b>Nombre de croissants</b>
+          <input type="number" id="count" min="4" max="40" step="1">
+        </label>
+        <div class="seg" id="quickCount">
+          <button data-n="8">8</button><button data-n="15">15</button><button data-n="30">30</button>
+        </div>
+      </div>
+      <div class="row">
+        <b>Version</b>
+        <div class="seg" id="modeSeg">
+          <button data-mode="2j">Sur 2 jours</button><button data-mode="1j">En 1 journée</button>
+        </div>
+      </div>
+    </div>
+    <div id="lockMsg" class="infobox" style="display:none">Recette en cours : le nombre de croissants et la version sont verrouillés. Pour les changer, clique sur « Recommencer à zéro » dans l'onglet Recette suivie.</div>
+  </div>
+
+  <!-- COURSES -->
+  <section id="courses" class="active">
+    <h2>Liste de courses</h2>
+    <p class="sub" id="coursesSub"></p>
+    <div class="card">
+      <table class="check" id="shopTable"></table>
+      <div class="row noprint" style="margin-top:16px">
+        <button class="btn" onclick="window.print()">Imprimer la liste</button>
+        <button class="btn ghost" id="uncheckAll">Tout décocher</button>
+      </div>
+    </div>
+    <div class="card noprint">
+      <h3 style="margin-top:0">Matériel à sortir</h3>
+      <ul>
+        <li>Balance au gramme, thermomètre de cuisine, règle ou mètre</li>
+        <li>Grand saladier, corne ou spatule, rouleau à pâtisserie</li>
+        <li>Film alimentaire, 2 feuilles de papier cuisson pour le beurre</li>
+        <li>Couteau bien aiguisé ou roulette à pizza</li>
+        <li>2 plaques de four avec papier cuisson, 1 pinceau, 1 grille</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- INGREDIENTS PAR ETAPE -->
+  <section id="ingredients">
+    <h2>Ingrédients par étape</h2>
+    <p class="sub">Les quantités de la description de la vidéo, recalculées pour ton nombre de croissants.</p>
+    <div class="grid2" id="ingGrid"></div>
+  </section>
+
+  <!-- RESUME -->
+  <section id="resume">
+    <h2>La recette en bref</h2>
+    <p class="sub">Le principe : une pâte levée (la détrempe) dans laquelle on enferme une plaque de beurre. On l'étale et on la plie plusieurs fois (le tourage) pour créer des dizaines de couches. À la cuisson, l'eau du beurre se transforme en vapeur et fait gonfler chaque couche. C'est ça, le feuilletage.</p>
+    <div class="card summary" id="summaryCard"></div>
+    <div class="card">
+      <h3 style="margin-top:0">Les 4 règles d'or</h3>
+      <ol>
+        <li><b>Le froid est ton allié.</b> Si le beurre devient gras ou perce la pâte, tout va au frigo 15 min. Toujours.</li>
+        <li><b>Beurre et pâte doivent avoir la même souplesse</b> au moment du tourage. Vise 12 à 14 °C pour le beurre.</li>
+        <li><b>Pousse au chaud mais jamais au-dessus de 27 °C</b>, sinon le beurre fond et tes croissants deviennent des brioches plates.</li>
+        <li><b>Ne roule pas les croissants serrés.</b> Ils ont besoin de place pour gonfler.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- PLANNING -->
+  <section id="planning">
+    <h2>Planning</h2>
+    <p class="sub" id="planningSub"></p>
+    <div class="card noprint" id="planInputs"></div>
+    <div class="card">
+      <table class="sched" id="schedTable"></table>
+      <div id="planWarn"></div>
+    </div>
+  </section>
+
+  <!-- RECETTE SUIVIE -->
+  <section id="recette">
+    <div id="recipeView"></div>
+  </section>
+</main>
+<footer>Recette d'origine : « Comment faire des croissants ? Ma recette de croissant à la maison », Boulangerie Pas à pas, YouTube. Les gestes, durées et dimensions de cette appli sont des valeurs classiques de boulangerie, ajustables dans le code (objet CONFIG).</footer>
+
+<script>
+/* =========================================================================
+   CONFIG : toutes les valeurs que tu peux ajuster après avoir revu la vidéo
+   ========================================================================= */
+const CONFIG = {
+  baseCount: 15,              // la recette de la vidéo donne environ 15 croissants
+  // Quantités de la vidéo (pour baseCount croissants), en grammes
+  detrempe: { farine: 500, sel: 10, sucre: 65, levure: 25, beurre: 40, eau: 130, lait: 100 },
+  tourage: { beurreTourage: 250 },
+  fleurage: 50,               // farine en plus pour fariner le plan de travail
+  // Dimensions (pour baseCount croissants, en cm)
+  triangleBase: 9,
+  triangleHauteur: 25,
+  epaisseurFinale: 4,         // en mm
+  beurreCote: 15,             // plaque de beurre carrée
+  // Températures
+  fourTemp: 175,              // °C chaleur tournante
+  pousseTempMax: 26,          // °C
+  beurreTemp: "12 à 14 °C",
+  // Durées des minuteurs (minutes)
+  repos1: 60,                 // pâte au frigo après pétrissage
+  reposEntreTours: 30,        // entre tour double et tour simple
+  reposApresTours1j: 60,      // version 1 jour : après le dernier tour
+  pousse: 100,                // pousse principale
+  finPousse: 20,              // fin de pousse pendant que le four chauffe
+  cuisson: 16,
+  refroidir: 15,
+  // Horaires par défaut
+  defaultStart2j: "18:30",    // début la veille
+  defaultTarget2j: "09:00",   // sortie du four le jour J
+  defaultStart1j: "08:00"
+};
+
+/* =========================================================================
+   ETAT + SAUVEGARDE
+   ========================================================================= */
+const STORE_KEY = "croissants-pas-a-pas-v1";
+const defaultState = () => ({
+  count: CONFIG.baseCount, mode: "2j",
+  start2j: CONFIG.defaultStart2j, target2j: CONFIG.defaultTarget2j, start1j: CONFIG.defaultStart1j,
+  started: false, stepIndex: 0,
+  timer: null,            // {stepId, endAt, remaining, paused, done, acknowledged}
+  shopping: {},
+  tab: "courses"
+});
+let state = defaultState();
+try { const raw = localStorage.getItem(STORE_KEY); if (raw) state = Object.assign(defaultState(), JSON.parse(raw)); } catch(e) {}
+function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch(e) {} }
+
+/* =========================================================================
+   CALCULS
+   ========================================================================= */
+const f = () => state.count / CONFIG.baseCount;
+const g = v => Math.max(1, Math.round(v * f()));
+function qty(){
+  const d = CONFIG.detrempe;
+  return {
+    farine: g(d.farine), sel: g(d.sel), sucre: g(d.sucre), levure: g(d.levure),
+    beurre: g(d.beurre), eau: g(d.eau), lait: g(d.lait),
+    tourage: g(CONFIG.tourage.beurreTourage),
+    oeufs: state.count <= 18 ? 1 : 2, jaunes: 1, laitDorure: 15,
+    fleurage: CONFIG.fleurage
+  };
+}
+function dims(){
+  const s = Math.sqrt(f());
+  const r = v => Math.round(v * s);
+  const b = r(CONFIG.beurreCote);
+  const nPairs = Math.ceil((state.count + 1) / 2);
+  const bande = nPairs * CONFIG.triangleBase + 2;
+  return {
+    boule: { l: r(20), w: r(15) },
+    beurre: b,
+    enveloppe: { l: 2 * b + 2, w: b + 1 },
+    tourDouble: { l: r(60), w: b + 5 },
+    tourSimple: { l: r(45), w: b + 5 },
+    bande, split: bande > 50,
+    demiBande: Math.ceil(nPairs / 2) * CONFIG.triangleBase + 2,
+    tri: { b: CONFIG.triangleBase, h: CONFIG.triangleHauteur },
+    ep: CONFIG.epaisseurFinale
+  };
+}
+const fmtMin = m => { m = Math.round(m); const h = Math.floor(m / 60), mm = m % 60; return h ? (h + " h" + (mm ? " " + String(mm).padStart(2, "0") : "")) : (mm + " min"); };
+
+/* =========================================================================
+   LES ETAPES
+   type : action (bouton Suivant), timer (minuteur + sonnerie), pause (nuit, sans sonnerie), end
+   ========================================================================= */
+const STEPS = [
+  { id: "miseenplace", type: "action", est: 10, title: "Mise en place",
+    body: (q) => `<p>Pèse tous les ingrédients de la détrempe avant de commencer :</p>
+      <ul><li>${q.farine} g de farine T45</li><li>${q.sel} g de sel</li><li>${q.sucre} g de sucre</li>
+      <li>${q.levure} g de levure fraîche, émiettée</li><li>${q.beurre} g de beurre, coupé en petits dés et ramolli</li>
+      <li>${q.eau} g d'eau froide et ${q.lait} g de lait froid, sortis du frigo</li></ul>
+      <p>Garde les ${q.tourage} g de beurre de tourage au frigo pour l'instant.</p>`,
+    goal: () => `Tout est pesé, sur le plan de travail, liquides bien froids.` },
+
+  { id: "melange", type: "action", est: 5, title: "Mélanger les ingrédients",
+    body: (q) => `<p>Dans le grand saladier, verse la farine. Mets le sel et le sucre d'un côté, la levure émiettée de l'autre. <b>Le sel ne doit pas toucher la levure</b> directement, il l'abîme.</p>
+      <p>Ajoute le beurre en dés, puis verse l'eau et le lait froids.</p>
+      <p>Mélange avec la main ou une corne jusqu'à ce que tout se rassemble en une boule grossière.</p>`,
+    goal: () => `Plus aucune trace de farine sèche au fond du saladier. La pâte est encore irrégulière, c'est normal.` },
+
+  { id: "petrir", type: "action", est: 15, title: "Pétrir la pâte à la main",
+    body: () => `<p>Sors la pâte sur le plan de travail <b>sans farine</b>. Elle est ferme, c'est voulu.</p>
+      <p>Le geste : écrase la pâte vers l'avant avec la paume, replie-la sur elle-même, tourne d'un quart de tour, recommence. Garde un rythme régulier.</p>
+      <p>Compte environ 10 à 15 minutes. Ne cherche pas à pétrir aussi longtemps qu'un pain : une pâte à croissant trop travaillée devient élastique et se rétracte au tourage.</p>`,
+    goal: () => `La pâte est <b>lisse</b>, ne colle plus aux mains, et si tu étires un petit morceau entre tes doigts, il s'amincit un peu avant de se déchirer. Avec le thermomètre : <b>24 °C maximum</b> au cœur de la pâte.` },
+
+  { id: "bouler", type: "action", est: 5, title: "Bouler et aplatir en rectangle",
+    body: () => `<p>Forme une boule en ramenant les bords de la pâte vers le dessous. Puis aplatis-la avec la paume et le rouleau pour faire un rectangle.</p>
+      <p>Emballe-la dans du film alimentaire, au contact, pour qu'elle ne croûte pas.</p>`,
+    dims: (d) => `Rectangle d'environ <b>${d.boule.l} x ${d.boule.w} cm</b>, épaisseur 2 cm.`,
+    goal: () => `Un rectangle bien régulier, filmé. Un rectangle plat refroidit vite et s'étalera facilement ensuite.` },
+
+  { id: "beurre", type: "action", est: 10, title: "Préparer la plaque de beurre de tourage",
+    body: (q) => `<p>Sors les ${q.tourage} g de beurre de tourage. Place-le entre deux feuilles de papier cuisson.</p>
+      <p>Tape dessus avec le rouleau pour l'assouplir, puis étale-le. Replie le papier aux bonnes dimensions pour former une enveloppe, et finis d'étaler à l'intérieur : tu obtiens un carré net, aux bords droits.</p>
+      <p>Mets la plaque au frigo avec la pâte.</p>`,
+    dims: (d) => `Carré de <b>${d.beurre} x ${d.beurre} cm</b>, environ 1 cm d'épaisseur.`,
+    goal: () => `Un carré régulier, souple mais froid. Le beurre doit plier sans casser.` },
+
+  { id: "repos1", type: "timer", title: "Repos de la pâte au frigo", timerLabel: "Repos au frigo",
+    dur: () => CONFIG.repos1,
+    body: () => `<p>Mets la pâte filmée au réfrigérateur. Elle va se détendre et refroidir, le tourage sera beaucoup plus facile.</p>`,
+    during: () => `<b>15 minutes avant la fin</b>, sors la plaque de beurre du frigo pour qu'elle remonte à ${CONFIG.beurreTemp}. Elle doit être souple, pas molle.` },
+
+  { id: "enfermer", type: "action", est: 5, title: "Enfermer le beurre dans la pâte",
+    body: () => `<p>Farine légèrement le plan de travail. Étale la pâte en rectangle.</p>
+      <p>Pose la plaque de beurre sur une moitié du rectangle. Rabats l'autre moitié par-dessus et <b>soude bien les bords</b> en pinçant avec les doigts. Le beurre est enfermé comme dans une enveloppe.</p>
+      <p>Si le beurre est cassant, attends 5 minutes. S'il est mou et gras, remets tout au frigo 15 minutes.</p>`,
+    dims: (d) => `Pâte étalée en <b>${d.enveloppe.l} x ${d.enveloppe.w} cm</b> avant d'y poser le beurre.`,
+    goal: () => `Le beurre est complètement enfermé, aucun bord ouvert, pas de bulle d'air.` },
+
+  { id: "tourdouble", type: "action", est: 10, title: "Premier tour : le tour double",
+    body: () => `<p>Étale le pâton <b>dans la longueur uniquement</b>, en partant du milieu vers les bords. Farine légèrement au besoin et brosse l'excédent de farine avant chaque pliage.</p>
+      <p>Le pliage, appelé tour double ou "portefeuille" : rabats un bout du rectangle aux trois quarts, l'autre bout au quart, pour qu'ils se rejoignent. Puis replie le tout en deux, comme on ferme un livre.</p>
+      <p>Filme le pâton.</p>`,
+    dims: (d) => `Étale en bande de <b>${d.tourDouble.l} x ${d.tourDouble.w} cm</b>, environ 7 mm d'épaisseur.`,
+    goal: () => `Un pâton à 4 épaisseurs, bords bien droits, beurre invisible. Si le beurre perce ou casse, stop et frigo 15 min.` },
+
+  { id: "repos2", type: "timer", title: "Repos au frigo entre les deux tours", timerLabel: "Repos au frigo",
+    dur: () => CONFIG.reposEntreTours,
+    body: () => `<p>Pâton filmé au frigo. La pâte se détend et le beurre se raffermit.</p>`,
+    during: () => `Nettoie et farine légèrement ton plan de travail pour le tour suivant.` },
+
+  { id: "toursimple", type: "action", est: 10, title: "Deuxième tour : le tour simple",
+    body: () => `<p>Pose le pâton avec <b>l'ouverture du pliage sur ta droite</b> (tu as tourné d'un quart de tour par rapport au premier tour). Étale-le de nouveau dans la longueur.</p>
+      <p>Le pliage, appelé tour simple : plie en trois, comme une lettre. Un tiers vers le centre, puis l'autre tiers par-dessus.</p>
+      <p>Filme le pâton.</p>`,
+    dims: (d) => `Étale en bande de <b>${d.tourSimple.l} x ${d.tourSimple.w} cm</b>, environ 7 mm d'épaisseur.`,
+    goal: () => `Un pâton à 3 épaisseurs, bien régulier. Le tourage est terminé.` },
+
+  { id: "nuit", type: "pause", modes: ["2j"], title: "Nuit au frigo",
+    body: () => `<p>Pâton bien filmé au réfrigérateur pour la nuit. Le froid lent développe le goût et rend le façonnage du matin beaucoup plus facile.</p>
+      <p>Aucune sonnerie cette nuit. Va dormir.</p>` },
+
+  { id: "repos3", type: "timer", modes: ["1j"], title: "Repos au frigo après le tourage", timerLabel: "Repos au frigo",
+    dur: () => CONFIG.reposApresTours1j,
+    body: () => `<p>Pâton filmé au frigo. Ce repos est indispensable avant d'étaler finement, sinon la pâte se rétracte.</p>`,
+    during: () => `Prépare tes 2 plaques avec papier cuisson, ta règle et ton couteau.` },
+
+  { id: "abaisser", type: "action", est: 10, title: "Étaler la pâte finement",
+    body: (q, d) => `<p>Sors le pâton du frigo. Farine légèrement le plan de travail.</p>
+      ${d.split
+        ? `<p>La bande serait trop longue pour un plan de travail classique : <b>coupe le pâton en deux</b>. Étale une moitié, et garde l'autre au frigo pendant que tu travailles la première.</p>`
+        : `<p>Étale le pâton en une seule bande.</p>`}
+      <p>Étale progressivement, en tournant la pâte, sans forcer. Si elle se rétracte, laisse-la reposer 10 minutes au frigo et reprends.</p>`,
+    dims: (d) => d.split
+      ? `Chaque moitié : bande de <b>${CONFIG.triangleHauteur} cm de large x ${d.demiBande} cm de long</b>, <b>${d.ep} mm</b> d'épaisseur.`
+      : `Bande de <b>${CONFIG.triangleHauteur} cm de large x ${d.bande} cm de long</b>, <b>${d.ep} mm</b> d'épaisseur.`,
+    goal: () => `Une bande régulière partout. Égalise les bords avec le couteau pour qu'ils soient bien droits.` },
+
+  { id: "detailler", type: "action", est: 10, title: "Détailler les triangles",
+    body: (q, d) => `<p>Sur le bord du bas, fais une petite marque tous les <b>${d.tri.b} cm</b>. Sur le bord du haut, pareil, mais en décalant la première marque de <b>${d.tri.b / 2} cm</b>.</p>
+      <p>Relie les marques en diagonale avec un couteau bien aiguisé ou une roulette à pizza, d'un coup net, sans scier. Tu obtiens des triangles tête-bêche.</p>
+      <p>Les deux bouts de la bande donnent des demi-triangles : tu peux les rouler en mini-croissants.</p>`,
+    dims: (d) => `Triangles de <b>${d.tri.b} cm de base x ${d.tri.h} cm de hauteur</b>. Poids : 60 à 70 g chacun.`,
+    goal: () => `${state.count} triangles réguliers. Pèse-en un ou deux pour vérifier.` },
+
+  { id: "faconner", type: "action", est: 20, title: "Façonner les croissants",
+    body: () => `<p>Pour chaque triangle :</p>
+      <ul><li>Fais une petite entaille de 1 cm au milieu de la base.</li>
+      <li>Étire légèrement la pointe en tenant la base d'une main.</li>
+      <li>Écarte un peu les deux côtés de l'entaille et roule vers la pointe, <b>sans serrer</b>, en appuyant juste du bout des doigts.</li>
+      <li>La pointe doit finir <b>dessous</b> le croissant, sinon elle se déroule à la cuisson.</li></ul>
+      <p>Pose-les sur les plaques avec papier cuisson.</p>`,
+    dims: () => `Espace d'au moins <b>5 cm</b> entre chaque croissant : ils vont presque doubler.`,
+    goal: () => `Des croissants avec 3 à 4 tours bien visibles, pointe dessous, bien espacés.` },
+
+  { id: "pousse", type: "timer", title: "Pousse des croissants", timerLabel: "Pousse",
+    dur: () => CONFIG.pousse,
+    body: () => `<p>Fais pousser les croissants au chaud, à <b>${CONFIG.pousseTempMax} °C maximum</b>. Au-dessus, le beurre fond et le feuilletage est perdu.</p>
+      <p>L'astuce maison : mets les plaques dans le <b>four éteint</b> avec un bol d'eau bouillante en bas. Ça fait une étuve douce et humide. Change l'eau à mi-parcours.</p>`,
+    during: () => `Vérifie de temps en temps la température avec le thermomètre posé à côté des croissants.` },
+
+  { id: "prechauffer", type: "action", est: 2, title: "Préchauffer le four",
+    body: () => `<p><b>Sors les plaques du four</b> si elles y poussaient, et retire le bol d'eau. Laisse-les poser à température ambiante.</p>
+      <p>Allume le four à <b>${CONFIG.fourTemp} °C en chaleur tournante</b>.</p>`,
+    goal: () => `Le four chauffe, les croissants terminent leur pousse à l'air libre.` },
+
+  { id: "finpousse", type: "timer", title: "Fin de pousse pendant le préchauffage", timerLabel: "Fin de pousse",
+    dur: () => CONFIG.finPousse,
+    body: () => `<p>Les croissants terminent de pousser pendant que le four monte en température.</p>`,
+    during: () => `Le test : secoue doucement la plaque. Les croissants doivent avoir presque doublé et <b>trembloter</b> comme une gelée. S'ils sont encore fermes, ajoute 10 min au minuteur.` },
+
+  { id: "dorure", type: "action", est: 5, title: "Dorer les croissants",
+    body: (q) => `<p>Prépare la dorure : bats ensemble ${q.oeufs} œuf${q.oeufs > 1 ? "s" : ""} entier${q.oeufs > 1 ? "s" : ""}, ${q.jaunes} jaune, ${q.laitDorure} g de lait (1 cuillère à soupe) et une pincée de sel.</p>
+      <p>Badigeonne les croissants au pinceau, <b>délicatement</b>, en suivant le sens de l'enroulement.</p>
+      <p><b>Ne mets pas de dorure sur les tranches</b> des couches : elle colle les feuilles entre elles et empêche le feuilletage de s'ouvrir.</p>`,
+    goal: () => `Une fine couche brillante sur le dessus, rien sur les côtés feuilletés.` },
+
+  { id: "cuisson", type: "timer", title: "Cuisson", timerLabel: "Cuisson",
+    dur: () => CONFIG.cuisson,
+    body: () => `<p>Enfourne à <b>${CONFIG.fourTemp} °C en chaleur tournante</b>. Avec la chaleur tournante, tu peux cuire les 2 plaques en même temps.</p>
+      <p>Si ton four ne prend qu'une plaque à la fois, cuis la première, puis clique sur "Relancer" pour la seconde.</p>
+      <p>N'ouvre pas la porte pendant les 10 premières minutes.</p>`,
+    during: () => `Les croissants sont cuits quand ils sont <b>bien dorés, presque ambrés</b>, y compris dans les creux entre les tours. Un croissant pâle sera mou à l'intérieur. Si besoin, ajoute 2 à 3 minutes.` },
+
+  { id: "refroidir", type: "timer", title: "Laisser refroidir", timerLabel: "Refroidissement",
+    dur: () => CONFIG.refroidir,
+    body: () => `<p>Fais glisser les croissants sur une grille. Ils finissent de se structurer en refroidissant.</p>
+      <p>Oui, c'est dur d'attendre.</p>`,
+    during: () => `Coupe-en un en deux pour regarder l'intérieur : tu dois voir une belle structure en nid d'abeille.` },
+
+  { id: "fin", type: "end", title: "Dégustation !",
+    body: () => `<p>Bravo. Tes croissants sont prêts.</p>
+      <p>Pour progresser, note ce qui a marché et ce qui a coincé : température du beurre, temps de pousse, couleur de cuisson. C'est en ajustant ces trois paramètres qu'on passe d'un bon croissant à un très bon croissant.</p>
+      <p>Les croissants se congèlent très bien crus, juste après le façonnage. Le jour où tu veux les cuire, sors-les la veille au soir au frigo, puis fais-les pousser le matin.</p>` }
+];
+
+const activeSteps = () => STEPS.filter(s => !s.modes || s.modes.includes(state.mode));
+const stepDur = s => s.type === "timer" ? s.dur() : (s.type === "action" ? s.est : 0);
+
+/* =========================================================================
+   PLANNING
+   ========================================================================= */
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const hhmm = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+
+function schedule(){
+  const steps = activeSteps();
+  const out = [];
+  if (state.mode === "1j") {
+    let t = toMin(state.start1j);
+    steps.forEach(s => { out.push({ s, start: t, day: "" }); t += stepDur(s); });
+    return { rows: out, end: t };
+  }
+  const nightIdx = steps.findIndex(s => s.id === "nuit");
+  let t = toMin(state.start2j);
+  for (let i = 0; i < nightIdx; i++) { out.push({ s: steps[i], start: t, day: "Veille" }); t += stepDur(steps[i]); }
+  const eveningEnd = t;
+  const cuissonIdx = steps.findIndex(s => s.id === "cuisson");
+  let morningSum = 0;
+  for (let i = nightIdx + 1; i < cuissonIdx; i++) morningSum += stepDur(steps[i]);
+  const target = toMin(state.target2j) + 1440;            // sortie du four le lendemain
+  const cookStart = target - CONFIG.cuisson;
+  let m = cookStart - morningSum;
+  out.push({ s: steps[nightIdx], start: eveningEnd, day: "Veille", resume: m });
+  for (let i = nightIdx + 1; i < steps.length; i++) { out.push({ s: steps[i], start: m, day: "Jour J" }); m += stepDur(steps[i]); }
+  return { rows: out, end: m, night: m - eveningEnd - (m - (cookStart - morningSum)), nightLen: (cookStart - morningSum) - eveningEnd, morningStart: cookStart - morningSum, eveningEnd };
+}
+
+function renderPlanning(){
+  const sch = schedule();
+  const box = document.getElementById("planInputs");
+  const locked = state.started;
+  if (state.mode === "2j") {
+    document.getElementById("planningSub").textContent = "Version 2 jours : détrempe et tourage la veille au soir, nuit au frigo, façonnage et cuisson le matin. Tu fixes l'heure de sortie du four, l'appli calcule l'heure du réveil.";
+    box.innerHTML = `<div class="row">
+      <label class="inline">Début la veille <input type="time" id="in_start2j" value="${state.start2j}" ${locked ? "disabled" : ""}></label>
+      <label class="inline">Sortie du four le jour J <input type="time" id="in_target2j" value="${state.target2j}" ${locked ? "disabled" : ""}></label></div>
+      <div class="infobox">Fin de la soirée prévue à <b>${hhmm(sch.eveningEnd)}</b>. Réveil et reprise le matin à <b>${hhmm(sch.morningStart)}</b>. Croissants sortis du four à <b>${state.target2j}</b>, prêts à manger vers <b>${hhmm(sch.end)}</b>.</div>`;
+  } else {
+    document.getElementById("planningSub").textContent = "Version 1 journée : tout s'enchaîne, avec des repos au frigo plus courts. Tu fixes l'heure de début, l'appli calcule le reste.";
+    box.innerHTML = `<div class="row"><label class="inline">Heure de début <input type="time" id="in_start1j" value="${state.start1j}" ${locked ? "disabled" : ""}></label></div>
+      <div class="infobox">Durée totale : <b>${fmtMin(sch.end - toMin(state.start1j))}</b>. Début idéal entre 7 h et 9 h. Avec un début à <b>${state.start1j}</b>, croissants prêts vers <b>${hhmm(sch.end)}</b>.</div>`;
+  }
+  ["start2j", "target2j", "start1j"].forEach(k => {
+    const el = document.getElementById("in_" + k);
+    if (el) el.onchange = e => { state[k] = e.target.value; save(); renderAll(); };
+  });
+
+  let html = `<tr><th>Heure</th><th>Étape</th><th>Durée</th></tr>`;
+  let lastDay = null;
+  sch.rows.forEach(r => {
+    if (r.day && r.day !== lastDay) { html += `<tr class="daybreak"><td colspan="3">${r.day === "Veille" ? "La veille au soir" : "Le jour J"}</td></tr>`; lastDay = r.day; }
+    const s = r.s;
+    let dur = s.type === "timer" ? fmtMin(s.dur()) + " (minuteur)" : s.type === "action" ? "env. " + fmtMin(s.est) : s.type === "pause" ? "jusqu'à " + hhmm(r.resume) + " le jour J" : "";
+    html += `<tr class="${s.type === "timer" ? "timer" : ""}"><td class="when">${hhmm(r.start)}</td><td class="what">${s.title}</td><td>${dur}</td></tr>`;
+  });
+  document.getElementById("schedTable").innerHTML = html;
+
+  let warn = "";
+  if (state.mode === "2j") {
+    const n = sch.nightLen;
+    if (n < 8 * 60) warn = `<div class="warnbox">La nuit au frigo ne dure que ${fmtMin(n)}. Vise au moins 8 h : commence plus tôt la veille ou sors les croissants plus tard.</div>`;
+    else if (n > 16 * 60) warn = `<div class="warnbox">La nuit au frigo dure ${fmtMin(n)}. Au-delà de 16 h, la levure s'épuise et la pâte devient acide. Rapproche les deux horaires.</div>`;
+    else warn = `<div class="infobox">Nuit au frigo : ${fmtMin(n)}. C'est dans la bonne zone (8 à 16 h).</div>`;
+  }
+  document.getElementById("planWarn").innerHTML = warn;
+}
+
+/* =========================================================================
+   COURSES, INGREDIENTS, RESUME
+   ========================================================================= */
+function renderCourses(){
+  const q = qty();
+  document.getElementById("coursesSub").textContent = `Pour ${state.count} croissants. Quantités totales à avoir dans ta cuisine, avec une petite marge pour la farine.`;
+  const items = [
+    ["farine", "Farine T45", `${q.farine + q.fleurage} g`, `dont ${q.fleurage} g pour fariner le plan de travail. Un paquet de 1 kg suffit.`],
+    ["beurreT", "Beurre de tourage (ou beurre doux 82 % de bonne qualité, très froid)", `${q.tourage} g`, "Le beurre de tourage, plus sec, est plus facile à travailler. On en trouve en magasin pour pros ou en crèmerie."],
+    ["beurre", "Beurre doux", `${q.beurre} g`, "Pour la pâte."],
+    ["lait", "Lait entier", `${q.lait + q.laitDorure} g`, `dont ${q.laitDorure} g pour la dorure.`],
+    ["sucre", "Sucre en poudre", `${q.sucre} g`, ""],
+    ["levure", "Levure fraîche de boulanger", `${q.levure} g`, "Au rayon frais ou chez ton boulanger. Un cube de 42 g suffit souvent."],
+    ["sel", "Sel fin", `${q.sel} g`, ""],
+    ["oeufs", "Œufs", `${q.oeufs + q.jaunes}`, `${q.oeufs} entier${q.oeufs > 1 ? "s" : ""} + ${q.jaunes} jaune pour la dorure.`],
+    ["eau", "Eau", `${q.eau} g`, "Celle du robinet, bien froide."],
+    ["film", "Film alimentaire et papier cuisson", "", ""]
+  ];
+  let html = `<tr><th></th><th>Ingrédient</th><th style="text-align:right">Quantité</th><th>Remarque</th></tr>`;
+  items.forEach(([k, n, v, note]) => {
+    const done = !!state.shopping[k];
+    html += `<tr class="${done ? "done" : ""}"><td><input type="checkbox" data-k="${k}" ${done ? "checked" : ""}></td><td>${n}</td><td class="num">${v}</td><td style="color:var(--muted);font-size:15px">${note}</td></tr>`;
+  });
+  const t = document.getElementById("shopTable");
+  t.innerHTML = html;
+  t.querySelectorAll("input[type=checkbox]").forEach(cb => cb.onchange = e => { state.shopping[e.target.dataset.k] = e.target.checked; save(); renderCourses(); });
+}
+
+function renderIngredients(){
+  const q = qty();
+  const block = (title, rows, note) => `<div class="card"><h3 style="margin-top:0">${title}</h3><table>${rows.map(([n, v]) => `<tr><td>${n}</td><td class="num">${v}</td></tr>`).join("")}</table>${note ? `<p style="color:var(--muted);font-size:15px;margin:10px 0 0">${note}</p>` : ""}</div>`;
+  document.getElementById("ingGrid").innerHTML =
+    block("1. La détrempe (la pâte)", [["Farine T45", q.farine + " g"], ["Sel", q.sel + " g"], ["Sucre", q.sucre + " g"], ["Levure fraîche", q.levure + " g"], ["Beurre", q.beurre + " g"], ["Eau", q.eau + " g"], ["Lait", q.lait + " g"]], "Quantités de la description de la vidéo (base 500 g de farine pour environ 15 croissants).") +
+    block("2. Le tourage", [["Beurre de tourage", q.tourage + " g"]], "Soit la moitié du poids de farine. C'est lui qui crée le feuilletage.") +
+    block("3. La dorure", [["Œuf entier", q.oeufs], ["Jaune d'œuf", q.jaunes], ["Lait", q.laitDorure + " g"], ["Sel", "1 pincée"]], "La vidéo montre une recette de dorure (chapitre 15:50) sans donner les quantités dans la description. Celle-ci est une dorure classique de boulanger.") +
+    block("4. Pour travailler", [["Farine pour le plan de travail", q.fleurage + " g environ"]], "");
+}
+
+function renderSummary(){
+  const d = dims();
+  const sch = schedule();
+  document.getElementById("summaryCard").innerHTML = `<ol>
+    <li><b>Détrempe :</b> mélanger et pétrir à la main la farine, le sel, le sucre, la levure, le beurre, l'eau et le lait. Bouler, aplatir, 1 h au frigo.</li>
+    <li><b>Beurre :</b> étaler le beurre de tourage en carré de ${d.beurre} cm.</li>
+    <li><b>Tourage :</b> enfermer le beurre, faire un tour double, 30 min de frigo, puis un tour simple. Repos au frigo (${state.mode === "2j" ? "toute la nuit" : "1 h"}).</li>
+    <li><b>Façonnage :</b> étaler à ${d.ep} mm, couper des triangles de ${d.tri.b} x ${d.tri.h} cm, rouler sans serrer.</li>
+    <li><b>Pousse :</b> environ 2 h à ${CONFIG.pousseTempMax} °C maximum, jusqu'à ce qu'ils doublent et tremblotent.</li>
+    <li><b>Cuisson :</b> dorer, puis ${CONFIG.cuisson} min à ${CONFIG.fourTemp} °C en chaleur tournante. Refroidir sur grille.</li></ol>
+    <p class="pill">${state.mode === "2j" ? "Version 2 jours" : "Version 1 journée, environ " + fmtMin(sch.end - toMin(state.start1j))}</p>`;
+}
+
+/* =========================================================================
+   SON ET ALARME
+   Les bips sont programmés à l'avance dans l'AudioContext : ils sonnent à l'heure
+   même si le navigateur ralentit l'onglet en arrière-plan.
+   ========================================================================= */
+let audioCtx = null, scheduled = [], ringLoop = null, titleLoop = null;
+function ensureAudio(){
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+  } catch(e) {}
+  updateSoundBanner();
+}
+function updateSoundBanner(){
+  const needs = state.started && (!audioCtx || audioCtx.state !== "running");
+  document.getElementById("soundBanner").style.display = needs ? "block" : "none";
+}
+function beepAt(when){
+  const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+  o.type = "square"; o.frequency.value = 880;
+  gn.gain.setValueAtTime(0, when);
+  [0, 0.25, 0.5].forEach(dt => {
+    gn.gain.setValueAtTime(0.25, when + dt);
+    gn.gain.setValueAtTime(0, when + dt + 0.15);
+  });
+  o.connect(gn).connect(audioCtx.destination);
+  o.start(when); o.stop(when + 0.7);
+  return o;
+}
+function scheduleAlarm(msFromNow){
+  cancelAlarm();
+  if (!audioCtx || audioCtx.state !== "running") return;
+  const t0 = audioCtx.currentTime + Math.max(0, msFromNow) / 1000;
+  for (let i = 0; i < 400; i++) scheduled.push(beepAt(t0 + i * 1.5));   // 10 minutes de bips
+}
+function cancelAlarm(){ scheduled.forEach(o => { try { o.stop(); } catch(e) {} }); scheduled = []; }
+function startRinging(){
+  document.body.classList.add("ringing");
+  if (!scheduled.length && audioCtx && audioCtx.state === "running") scheduleAlarm(0);
+  if (!titleLoop) { let on = false; titleLoop = setInterval(() => { document.title = (on = !on) ? "⏰ C'EST L'HEURE !" : "Croissants pas à pas"; }, 700); }
+  try {
+    if ("Notification" in window && Notification.permission === "granted" && !state.timer.notified) {
+      const s = activeSteps()[state.stepIndex];
+      new Notification("Croissants : c'est l'heure !", { body: (s ? s.title : "") + " terminé. Passe à l'étape suivante.", requireInteraction: true });
+      state.timer.notified = true; save();
+    }
+  } catch(e) {}
+}
+function stopRinging(){
+  cancelAlarm();
+  document.body.classList.remove("ringing");
+  if (titleLoop) { clearInterval(titleLoop); titleLoop = null; }
+  document.title = "Croissants pas à pas";
+}
+
+/* =========================================================================
+   MINUTEUR
+   ========================================================================= */
+function timerRemaining(){
+  const t = state.timer; if (!t) return 0;
+  return t.paused ? t.remaining : Math.max(0, t.endAt - Date.now());
+}
+function startTimer(step){
+  ensureAudio();
+  const ms = step.dur() * 60000;
+  state.timer = { stepId: step.id, endAt: Date.now() + ms, remaining: ms, paused: false, done: false, acknowledged: false, notified: false };
+  save(); scheduleAlarm(ms); renderRecipe();
+}
+function pauseTimer(){
+  const t = state.timer; if (!t || t.done) return;
+  if (t.paused) { t.endAt = Date.now() + t.remaining; t.paused = false; scheduleAlarm(t.remaining); }
+  else { t.remaining = Math.max(0, t.endAt - Date.now()); t.paused = true; cancelAlarm(); }
+  save(); renderRecipe();
+}
+function addTime(min){
+  const t = state.timer; if (!t) return;
+  stopRinging();
+  const base = t.done ? Date.now() : (t.paused ? null : t.endAt);
+  if (t.paused) t.remaining += min * 60000;
+  else { t.endAt = base + min * 60000; scheduleAlarm(t.endAt - Date.now()); }
+  t.done = false; t.acknowledged = false; t.notified = false;
+  save(); renderRecipe();
+}
+function acknowledge(){ if (state.timer) { state.timer.acknowledged = true; save(); } stopRinging(); renderRecipe(); }
+function resetTimer(){ stopRinging(); state.timer = null; save(); renderRecipe(); }
+
+function tick(){
+  const t = state.timer;
+  const s = activeSteps()[state.stepIndex];
+  if (t && s && t.stepId === s.id) {
+    const rem = timerRemaining();
+    const el = document.getElementById("timerTime");
+    if (el) el.textContent = fmtClock(rem);
+    if (!t.paused && !t.done && rem <= 0) { t.done = true; save(); renderRecipe(); }
+    if (t.done && !t.acknowledged) startRinging();
+  }
+  updateSoundBanner();
+}
+const fmtClock = ms => { const sec = Math.ceil(ms / 1000), h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60; return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(s).padStart(2, "0"); };
+const clockAt = ms => new Date(ms).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+/* =========================================================================
+   RECETTE SUIVIE
+   ========================================================================= */
+function renderRecipe(){
+  const view = document.getElementById("recipeView");
+  const steps = activeSteps();
+  if (!state.started) {
+    const sch = schedule();
+    view.innerHTML = `<div class="card start-screen">
+      <h2>Prêt à te lancer ?</h2>
+      <p class="sub">${state.count} croissants, ${state.mode === "2j" ? "version 2 jours" : "version 1 journée"}. ${steps.length} étapes.</p>
+      <p>${state.mode === "2j"
+        ? `Début prévu la veille à <b>${state.start2j}</b>, sortie du four le jour J à <b>${state.target2j}</b>.`
+        : `Début prévu à <b>${state.start1j}</b>, croissants prêts vers <b>${hhmm(sch.end)}</b>.`}
+        Tu peux ajuster les horaires dans l'onglet Planning.</p>
+      <div class="infobox" style="text-align:left;max-width:640px;margin:18px auto">
+        Le bouton ci-dessous active le son des minuteurs (les navigateurs bloquent le son tant qu'on n'a pas cliqué) et demande l'autorisation d'afficher des notifications.<br>
+        <b>Laisse cet onglet ouvert</b> et l'ordinateur allumé, sans mise en veille, pendant toute la recette. Ta progression est sauvegardée automatiquement.
+      </div>
+      <button class="btn big" id="startBtn">Commencer la recette</button></div>`;
+    document.getElementById("startBtn").onclick = () => {
+      ensureAudio();
+      try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch(e) {}
+      state.started = true; state.stepIndex = 0; state.timer = null; save(); renderAll();
+    };
+    return;
+  }
+
+  const i = Math.min(state.stepIndex, steps.length - 1);
+  const s = steps[i];
+  const q = qty(), d = dims();
+  const sch = schedule();
+  const row = sch.rows.find(r => r.s.id === s.id);
+  const plannedTxt = row ? `Prévu à ${hhmm(row.start)}${row.day ? " (" + row.day + ")" : ""}` : "";
+
+  let timerHtml = "";
+  const t = state.timer && state.timer.stepId === s.id ? state.timer : null;
+  if (s.type === "timer") {
+    if (!t) {
+      timerHtml = `<div class="timer-box"><div class="timer-label">${s.timerLabel}</div>
+        <div class="timer-time">${fmtClock(s.dur() * 60000)}</div>
+        <div class="timer-end">Durée : ${fmtMin(s.dur())}</div>
+        <button class="btn big" id="tStart">Lancer le minuteur : ${s.timerLabel.toLowerCase()} ${fmtMin(s.dur())}</button></div>`;
+    } else if (t.done) {
+      timerHtml = `<div class="timer-box" style="border-color:var(--warn);background:#fff4ec"><div class="timer-label">${s.timerLabel}</div>
+        <div class="timer-time" style="color:var(--warn)">00:00</div>
+        <div class="timer-end">Terminé ${t.acknowledged ? "" : ": ça sonne jusqu'à ce que tu cliques"}</div>
+        <div class="timer-actions">
+          ${t.acknowledged ? "" : `<button class="btn" id="tAck">Arrêter la sonnerie</button>`}
+          <button class="btn ghost" id="tAdd5">+5 min</button><button class="btn ghost" id="tAdd10">+10 min</button>
+          <button class="btn ghost" id="tReset">Relancer</button></div></div>`;
+    } else {
+      timerHtml = `<div class="timer-box"><div class="timer-label">${s.timerLabel}${t.paused ? " (en pause)" : ""}</div>
+        <div class="timer-time" id="timerTime">${fmtClock(timerRemaining())}</div>
+        <div class="timer-end">${t.paused ? "Minuteur en pause" : "Sonnera à " + clockAt(t.endAt)}</div>
+        <div class="timer-actions">
+          <button class="btn ghost" id="tPause">${t.paused ? "Reprendre" : "Pause"}</button>
+          <button class="btn ghost" id="tAdd5">+5 min</button>
+          <button class="btn ghost" id="tReset">Annuler le minuteur</button></div></div>`;
+    }
+  }
+
+  let pauseHtml = "";
+  if (s.type === "pause") {
+    const r = sch.rows.find(r => r.s.id === "nuit");
+    pauseHtml = `<div class="pause-box"><div>Reprise prévue demain à</div><div class="big">${hhmm(r.resume)}</div>
+      <div style="color:var(--muted);margin-top:6px">Pas de minuteur, pas de sonnerie. Mets ton propre réveil à cette heure. Quand tu reviens, clique sur « Étape suivante ».</div></div>`;
+  }
+
+  const isLast = i === steps.length - 1;
+  view.innerHTML = `
+    <div class="card">
+      <div class="step-head">
+        <span class="pill">Étape ${i + 1} sur ${steps.length}</span>
+        <span style="color:var(--muted)">${plannedTxt}</span>
+      </div>
+      <div class="progress"><div style="width:${(i / (steps.length - 1)) * 100}%"></div></div>
+      <div class="step-title">${s.title}</div>
+      <div class="step-body">${s.body(q, d)}</div>
+      ${s.dims ? `<div class="dims"><b>Dimensions :</b> ${s.dims(d)}</div>` : ""}
+      ${s.goal ? `<div class="goal"><b>Objectif :</b> ${s.goal(q, d)}</div>` : ""}
+      ${timerHtml}${pauseHtml}
+      ${s.during ? `<div class="during"><b>Pendant ce temps :</b> ${s.during(q, d)}</div>` : ""}
+      <div class="nav-steps">
+        <button class="btn ghost" id="prevBtn" ${i === 0 ? "disabled" : ""}>Étape précédente</button>
+        ${isLast ? `<button class="btn ok big" id="resetBtn">Recommencer à zéro</button>` : `<button class="btn big" id="nextBtn">Étape suivante : ${steps[i + 1].title}</button>`}
+      </div>
+    </div>
+    ${isLast ? "" : `<div style="text-align:right"><button class="btn ghost" id="resetBtn2" style="font-size:14px;padding:8px 14px">Recommencer à zéro</button></div>`}`;
+
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on("tStart", () => startTimer(s));
+  on("tPause", pauseTimer);
+  on("tAdd5", () => addTime(5));
+  on("tAdd10", () => addTime(10));
+  on("tAck", acknowledge);
+  on("tReset", () => { if (!t || t.done || confirm("Annuler ce minuteur ?")) resetTimer(); });
+  on("prevBtn", () => go(-1));
+  on("nextBtn", () => go(1));
+  const reset = () => { if (confirm("Tout recommencer depuis le début ? La progression sera effacée.")) { stopRinging(); state.started = false; state.stepIndex = 0; state.timer = null; save(); renderAll(); } };
+  on("resetBtn", reset); on("resetBtn2", reset);
+}
+
+function go(delta){
+  const steps = activeSteps();
+  const s = steps[state.stepIndex];
+  const t = state.timer && state.timer.stepId === s.id ? state.timer : null;
+  if (delta > 0 && s.type === "timer") {
+    if (!t && !confirm("Tu n'as pas lancé le minuteur de cette étape. Passer quand même ?")) return;
+    if (t && !t.done && !confirm("Le minuteur n'est pas terminé. Passer quand même à l'étape suivante ?")) return;
+  }
+  if (delta < 0 && t && !t.done && !confirm("Revenir en arrière annule le minuteur en cours. Continuer ?")) return;
+  stopRinging();
+  state.timer = null;
+  state.stepIndex = Math.max(0, Math.min(steps.length - 1, state.stepIndex + delta));
+  save(); renderRecipe(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =========================================================================
+   NAVIGATION + REGLAGES
+   ========================================================================= */
+function showTab(tab){
+  state.tab = tab; save();
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll("main section").forEach(s => s.classList.toggle("active", s.id === tab));
+}
+function renderControls(){
+  const c = document.getElementById("count");
+  c.value = state.count; c.disabled = state.started;
+  document.querySelectorAll("#quickCount button").forEach(b => { b.classList.toggle("on", +b.dataset.n === state.count); b.disabled = state.started; });
+  document.querySelectorAll("#modeSeg button").forEach(b => { b.classList.toggle("on", b.dataset.mode === state.mode); b.disabled = state.started; });
+  document.getElementById("lockMsg").style.display = state.started ? "block" : "none";
+}
+function renderAll(){ renderControls(); renderCourses(); renderIngredients(); renderSummary(); renderPlanning(); renderRecipe(); }
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+document.getElementById("count").onchange = e => { let n = Math.round(+e.target.value) || CONFIG.baseCount; state.count = Math.max(4, Math.min(40, n)); save(); renderAll(); };
+document.querySelectorAll("#quickCount button").forEach(b => b.onclick = () => { state.count = +b.dataset.n; save(); renderAll(); });
+document.querySelectorAll("#modeSeg button").forEach(b => b.onclick = () => { state.mode = b.dataset.mode; save(); renderAll(); });
+document.getElementById("uncheckAll").onclick = () => { state.shopping = {}; save(); renderCourses(); };
+document.getElementById("soundBanner").onclick = () => {
+  ensureAudio();
+  const t = state.timer;
+  if (t && !t.done && !t.paused) scheduleAlarm(t.endAt - Date.now());
+};
+document.addEventListener("click", () => { if (state.started && audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }, true);
+
+// Reprise après rechargement : le minuteur continue grâce à l'heure de fin sauvegardée
+if (state.started) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} }
+showTab(state.tab || "courses");
+renderAll();
+if (state.timer && !state.timer.paused && !state.timer.done && audioCtx && audioCtx.state === "running") scheduleAlarm(state.timer.endAt - Date.now());
+setInterval(tick, 250);
+</script>
+</body>
+</html>
